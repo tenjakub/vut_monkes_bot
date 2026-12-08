@@ -120,15 +120,14 @@ hned. Kdo smí které commandy používat, se nastavuje v **Nastavení serveru �
 - **Bio (About Me):** **General Information → Description** (max 400 znaků). Návrh:
 
   ```
-  🐒 Bot pro VUT Monkes – obědy, MHD, slevy a počasí.
+  https://github.com/tenjakub/vut_monkes_bot/issues
+  Pomocník pro všechny opičáky na FITu
 
   🍽️ /ppv · /purkyne · /menzy · /restaurace · /co-jist · /obed
   🍺 /na-pivo · /na-pivo-termin · /co-toci
   🚏 /mhd · /mhd-purkyne · /domu · 🚲 /kola · 🏠 /koleje
   🛒 /letaky · /maso · /pivo · /napoje · 🔔 /hlidat
   ☀️ /pocasi · 🕐 /otevreno · 📊 /statistiky · 📰 /novinky
-
-  🐛 Něco nefunguje nebo máš nápad? https://github.com/tenjakub/vut_monkes_bot/issues
   ```
 
 ## Nasazení (Docker, homelab)
