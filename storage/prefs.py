@@ -1,6 +1,7 @@
 """Nastavení jednotlivých lidí (tabulka `user_setting`). Zatím jen výchozí koleje (/koleje).
 
-Bez uloženého nastavení platí výchozí (PPV); „nerozhodnuto“ řádek smaže, takže se o člověku nic nedrží.
+Koleje si člověk volí sám v /koleje, nebo mu je nastaví admin v /nastaveni. Bez uloženého nastavení platí
+výchozí (/menzy všechny menzy, /mhd a /kola PPV); „nerozhodnuto“ řádek smaže, takže se o člověku nic nedrží.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ from .db import Database, ready
 log = logging.getLogger(__name__)
 
 DORM = "koleje"
-DORMS = ("ppv", "purkyne")  # klíče oblastí /mhd a /kola (transit AREAS „vse“ = PPV, bikes AREAS „ppv“)
+DORMS = ("ppv", "purkyne")  # = skupiny menz (kam.GROUPS), oblasti /kola; v /mhd je PPV oblast „vse“
 
 
 async def get(db: Database, user_id: int, key: str) -> str | None:

@@ -11,6 +11,11 @@ Formát (bot ho čte, viz utils/changelog.py):
 Nejnovější verze je vždy nahoře.
 -->
 
+## 1.23 · 2026-12-08 · Menzy u tvých kolejí 🏠
+
+- 🍽️ `/menzy` ti rovnou ukáže menzy u kolejí, které máš v `/koleje` (PPV: Kolejní, Mozzarella a Starý pivovar, Purkyně: Purkyňova a Starý pivovar). Kdo koleje nastavené nemá, vidí jako dřív všechny menzy. Přepínat jde dál tlačítky a `/ppv` i `/purkyne` fungují jako dřív.
+- ⚙️ Admini můžou v `/nastaveni` nastavit koleje rovnou vybraným lidem. Každý si je pak může sám změnit v `/koleje`.
+
 ## 1.22 · 2026-11-23 · Hodnocení všech dnešních jídel ⭐
 
 - ⭐ Ve výběru k hodnocení jsou všechna dnešní jídla. Ta, která už došla, mají poznámku „došlo“, ale ohodnotit jdou dál, klidně i večer po zavření.

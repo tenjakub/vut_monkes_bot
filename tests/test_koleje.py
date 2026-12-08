@@ -1,9 +1,9 @@
-"""🏠 /koleje: výchozí koleje člověka a /mhd a /kola, které podle nich rovnou ukážou správné koleje."""
+"""🏠 /koleje: výchozí koleje člověka a /menzy, /mhd a /kola, které podle nich rovnou ukážou správné koleje."""
 
 import asyncio
 from types import SimpleNamespace
 
-from cogs import kola, koleje, mhd
+from cogs import kola, koleje, menza, mhd
 from storage import Database, prefs
 from tests.fakes import Interaction, memory_db
 
@@ -55,6 +55,11 @@ def test_mhd_and_kola_open_users_dorm(monkeypatch):
     monkeypatch.setattr(mhd.Mhd, "_send", mhd_send)
     monkeypatch.setattr(kola, "build_message", kola_build)
 
+    async def menza_send(self, interaction, group, vse):
+        shown.setdefault("menzy", []).append(group)
+
+    monkeypatch.setattr(menza.Menza, "_send", menza_send)
+
     async def go():
         async with memory_db() as db:
             await prefs.put(db, 1, prefs.DORM, "purkyne")
@@ -63,10 +68,22 @@ def test_mhd_and_kola_open_users_dorm(monkeypatch):
             mhd_cog.bot = bot
             kola_cog = kola.Kola.__new__(kola.Kola)
             kola_cog.bot, kola_cog.bikes = bot, None
-            for user in (1, 2):  # 1 = Purkyně, 2 = nerozhodnuto
+            menza_cog = menza.Menza(bot)
+            await prefs.put(db, 3, prefs.DORM, "ppv")
+            for user in (1, 2, 3):  # 1 = Purkyně, 2 = nerozhodnuto, 3 = PPV
+                await menza.Menza.menzy.callback(menza_cog, Interaction(bot, user_id=user))
+            for user in (1, 2):
                 await mhd.Mhd.mhd.callback(mhd_cog, Interaction(bot, user_id=user))
                 await kola.Kola.kola.callback(kola_cog, Interaction(bot, user_id=user))
             await mhd.Mhd.mhd.callback(mhd_cog, Interaction(bot, user_id=1), "technopark")  # výslovná volba vyhrává
 
     run(go())
-    assert shown == {"mhd": ["purkyne", "vse", "technopark"], "kola": ["purkyne", "ppv"]}
+    assert shown == {
+        "menzy": ["purkyne", "vse", "ppv"],  # nerozhodnuto = všechny menzy jako dřív
+        "mhd": ["purkyne", "vse", "technopark"],
+        "kola": ["purkyne", "ppv"],
+    }
+
+
+def test_menzy_without_database_shows_all():
+    assert asyncio.run(menza.dorm_group(SimpleNamespace(db=None), 1)) == "vse"

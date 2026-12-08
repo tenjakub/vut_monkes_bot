@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from cogs import napivo, nastaveni
-from storage import settings
+from storage import prefs, settings
 from tests.fakes import Interaction, memory_db, with_values
 from tests.test_napivo import CREATED, TODAY, _click, _Guild, _Message
 from utils.interactions import MessageState
@@ -45,6 +45,38 @@ def test_admin_changes_threshold(monkeypatch):
     assert changed["content"].startswith("✅ Uloženo.") and "**Události z /na-pivo:** nezakládat" in changed["content"]
     assert "Naposledy změnil(a) <@9>" in changed["content"]
     assert other_server == 3 and after_restart is None
+
+
+def test_admin_assigns_dorms():
+    def person(user_id, bot=False):
+        return SimpleNamespace(id=user_id, bot=bot)
+
+    async def go():
+        async with memory_db() as db:
+            client = SimpleNamespace(db=db)
+            await prefs.put(db, 2, prefs.DORM, "ppv")
+            guild = SimpleNamespace(id=111)
+            cog = nastaveni.Nastaveni(client)
+            opened = Interaction(client, user_id=9, guild=guild)
+            await cog.nastaveni.callback(cog, opened)
+            assigned = Interaction(client, user_id=9, guild=guild)
+            await with_values(nastaveni.DormAssignSelect("purkyne"), person(1), person(2), person(5, bot=True)) \
+                .callback(assigned)
+            after = [await prefs.dorm(db, i) for i in (1, 2, 5)]
+            cleared = Interaction(client, user_id=9, guild=guild)
+            await with_values(nastaveni.DormAssignSelect(nastaveni.UNDECIDED), person(1)).callback(cleared)
+            stale = Interaction(client, user_id=9, guild=guild)
+            await with_values(nastaveni.DormAssignSelect("mars"), person(1)).callback(stale)
+            return opened.last(), assigned.last(), after, cleared.last(), await prefs.dorm(db, 1), stale.last()
+
+    opened, assigned, after, cleared, cleared_dorm, stale = run(go())
+    ids = [c.item.custom_id for c in opened["view"].children]
+    assert ids == ["nastaveni:udalost", "nastaveni:koleje:ppv", "nastaveni:koleje:purkyne", "nastaveni:koleje:nic"]
+    assert assigned["content"].startswith("✅ Koleje 🏢 Purkyně: <@1> (dřív 🤷 Nerozhodnuto), <@2> (dřív 🏘️ PPV)")
+    assert "<@5>" not in assigned["content"]  # boty to přeskočí
+    assert after == ["purkyne", "purkyne", None]
+    assert cleared["content"].startswith("✅ Koleje 🤷 Nerozhodnuto: <@1> (dřív 🏢 Purkyně)") and cleared_dorm is None
+    assert stale["ephemeral"] and stale["content"] == nastaveni.STALE
 
 
 def test_command_is_admin_only():

@@ -1,4 +1,8 @@
-"""/ppv, /purkyne, /menzy – Economy (případně všechna) jídla z menz VUT."""
+"""/menzy, /ppv, /purkyne – Economy (případně všechna) jídla z menz VUT.
+
+/menzy ukáže menzy u kolejí z /koleje (nerozhodnuto = všechny menzy). /ppv a /purkyne zůstávají kvůli zvyku,
+všechny tři výpisy jsou tytéž a přepínají se tlačítky.
+"""
 
 from __future__ import annotations
 
@@ -13,7 +17,7 @@ from lunch import kam, service
 from lunch.models import Menu
 from cogs import hodnoceni
 from cogs.obed import ObedNewButton
-from storage import menus as stored_menus
+from storage import menus as stored_menus, prefs
 from utils import loading, render
 from utils.interactions import STALE, reported
 
@@ -55,6 +59,12 @@ async def build_message(
     title = "Economy menu" if mode == MODE_ECO else "Jídla v menzách"
     content = render.header(f"🍽️ {title}", menus, f"💰 ceny: {kam.PRICE_LABEL}")
     return content, embeds, build_view(group, mode)
+
+
+async def dorm_group(bot: commands.Bot, user_id: int) -> str:
+    """Skupina menz u kolejí z /koleje („ppv“ / „purkyne“), nerozhodnuto nebo bez databáze všechny menzy."""
+    dorm = await prefs.dorm(getattr(bot, "db", None), user_id)
+    return dorm if dorm in kam.GROUPS else "vse"
 
 
 class MenzaButton(
@@ -169,10 +179,12 @@ class Menza(commands.Cog):
     async def purkyne(self, interaction: discord.Interaction, vse: bool = False) -> None:
         await self._send(interaction, "purkyne", vse)
 
-    @app_commands.command(name="menzy", description="🍽️ Economy obědy ve všech menzách VUT, kde je vaří")
+    @app_commands.command(
+        name="menzy", description="🍽️ Economy obědy v menzách u tvých kolejí (/koleje), jinak ve všech menzách VUT"
+    )
     @app_commands.describe(vse=VSE_DESCRIPTION)
     async def menzy(self, interaction: discord.Interaction, vse: bool = False) -> None:
-        await self._send(interaction, "vse", vse)
+        await self._send(interaction, await dorm_group(self.bot, interaction.user.id), vse)
 
 
 async def setup(bot: commands.Bot) -> None:

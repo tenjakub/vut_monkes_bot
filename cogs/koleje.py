@@ -1,6 +1,7 @@
-"""/koleje – na kterých kolejích bydlím. Podle toho /mhd a /kola rovnou ukážou správné koleje.
+"""/koleje – na kterých kolejích bydlím. Podle toho /menzy, /mhd a /kola rovnou ukážou správné koleje.
 
-Nerozhodnuto (výchozí) = PPV. Týká se jen toho, kdo si koleje vybral, tlačítka pod zprávami fungují stejně.
+Nerozhodnuto (výchozí) = /menzy všechny menzy, /mhd a /kola PPV. Týká se jen toho, kdo má koleje vybrané
+(sám, nebo mu je nastavil admin v /nastaveni), tlačítka pod zprávami fungují stejně.
 """
 
 from __future__ import annotations
@@ -28,8 +29,8 @@ def message(current: str | None, notice: str = "") -> tuple[str, discord.ui.View
     lines += [
         "### 🏠 Moje koleje",
         f"Teď: {icon} **{label}**",
-        "-# `/mhd` a `/kola` ti rovnou ukážou tvoje koleje (přepnout jde dál tlačítky). "
-        "Když je nerozhodnuto, ukazují PPV. Ostatním se nic nemění.",
+        "-# `/menzy`, `/mhd` a `/kola` ti rovnou ukážou tvoje koleje (přepnout jde dál tlačítky). "
+        "Když je nerozhodnuto, `/menzy` ukazuje všechny menzy a `/mhd` s `/kola` PPV. Ostatním se nic nemění.",
     ]
     view = discord.ui.View(timeout=None)
     for key, (emoji, text) in CHOICES.items():
@@ -69,7 +70,7 @@ class Koleje(commands.Cog):
     async def cog_unload(self) -> None:
         self.bot.remove_dynamic_items(DormButton)
 
-    @app_commands.command(name="koleje", description="🏠 Na kterých kolejích bydlíš – /mhd a /kola pak ukážou rovnou ty tvoje")
+    @app_commands.command(name="koleje", description="🏠 Na kterých kolejích bydlíš – /menzy, /mhd a /kola pak ukážou rovnou ty tvoje")
     async def koleje(self, interaction: discord.Interaction) -> None:
         db = self.bot.db
         if not ready(db):

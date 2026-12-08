@@ -5,10 +5,10 @@ Tenhle soubor je pro AI, která na projektu pracuje. Lidský návod je v [README
 ## O projektu
 
 - **VUT Monkes bot** – Discord bot pro kamarádský server studentů VUT (FIT). Python 3.14, discord.py 2.x.
-- Commandy: `/ppv`, `/purkyne`, `/menzy` (menzy VUT, s ⭐ hodnocením jídel), `/restaurace` (polední menu), `/mhd`, `/mhd-purkyne` (odjezdy MHD Brno),
+- Commandy: `/menzy` (menzy u mých kolejí, s ⭐ hodnocením jídel), `/ppv`, `/purkyne` (zůstávají ze zvyku), `/restaurace` (polední menu), `/mhd`, `/mhd-purkyne` (odjezdy MHD Brno),
   `/letaky`, `/maso`, `/napoje`, `/pivo` (letáky a slevy supermarketů), `/domu` (spoje z centra na koleje), `/kola` (nextbike),
   `/obed` (kdo jde na oběd), `/na-pivo`, `/na-pivo-termin` (domluva na pivo), `/co-toci`, `/cena-piva` (točená piva a ceny v hospodách), `/co-jist` (náhodné jídlo), `/pocasi`,
-  `/otevreno` (co má teď otevřeno), `/statistiky` (nejpoužívanější commandy), `/hlidat` (hlídání akcí), `/koleje` (moje koleje), `/nastaveni` (jen admini), `/novinky` (changelog).
+  `/otevreno` (co má teď otevřeno), `/statistiky` (nejpoužívanější commandy), `/hlidat` (hlídání akcí), `/koleje` (moje koleje), `/nastaveni` (jen admini, i koleje lidí), `/novinky` (changelog).
 - Repo je veřejné, kód je pod licencí MIT ([LICENSE](LICENSE)). Data ze zdrojů patří jim (viz README → Licence).
 - **Celý kód píše AI.** Majitel repa zadává požadavky, testuje na Discordu a rozhoduje. Kód nepíše, ale čte ho.
 - **Jazyk:** komunikace s uživatelem, texty v botovi, komentáře, docstringy i commit zprávy jsou **česky**.
@@ -235,12 +235,16 @@ Postup, když jsou nová oprávnění potřeba:
   `hlidat:zrusit` (výběr), `hlidat:menu` (pod soukromou zprávou).
 - **/koleje** (`cogs/koleje.py`, `storage/prefs.py`, tabulka `user_setting` = klíč/hodnota na člověka): výchozí
   koleje `ppv` / `purkyne`, nerozhodnuto = řádek se smaže. `prefs.dorm()` vrací None i bez databáze, takže se pak
-  všechno chová jako dřív. Používá jen `/mhd` (bez vybrané zastávky) a `/kola`; tlačítka pod zprávami se nemění.
-  Tlačítka `koleje:<ppv|purkyne|nic>`.
+  všechno chová jako dřív. Používá jen `/menzy` (`menza.dorm_group`, nerozhodnuto = všechny menzy `vse`), `/mhd`
+  (bez vybrané zastávky) a `/kola` (nerozhodnuto = PPV); tlačítka pod zprávami se nemění. `/ppv` a `/purkyne`
+  zůstávají ze zvyku. Tlačítka `koleje:<ppv|purkyne|nic>`. Koleje může lidem nastavit i admin v `/nastaveni`.
 - **/nastaveni** (`cogs/nastaveni.py`, `storage/settings.py`, tabulka `guild_setting` i s tím, kdo to změnil): nastavení
   serveru, zatím `udalost_lidi` (0 = vypnuto, 2–5). Hodnoty drží `settings._cache` (načte se při startu, mění se
   přes `settings.put`), takže je jde číst i při kreslení zpráv. Bez záznamu platí `settings.DEFAULTS`. Výběr
   `nastaveni:udalost`. Nové nastavení = klíč v `DEFAULTS` + výběr v cogu.
+  Koleje lidí: tři výběry lidí (`UserSelect`, bez intentu Server Members, vybraní lidé přijdou v interakci)
+  `nastaveni:koleje:<ppv|purkyne|nic>`, výběr = rovnou zapsáno do `user_setting` (`prefs.put`), boti se přeskočí.
+  Koleje nejsou za server, ale za člověka (stejné jako z `/koleje`).
 
 ## Zdroje dat a jejich záludnosti
 

@@ -5,7 +5,8 @@ Spravovat server. Admin serveru může v Nastavení serveru → Integrace → bo
 (třeba „Admin bota“) a ostatním ho zakázat. Odpověď vidí jen ten, kdo command zadal, takže na tlačítka nikdo
 jiný nedosáhne. Command je jen na serveru (v DM s botem není, viz ObedBot.sync_commands).
 
-Zatím: od kolika lidí zakládat událost z /na-pivo (nebo vůbec).
+Zatím: od kolika lidí zakládat událost z /na-pivo (nebo vůbec) a koleje vybraných lidí (jako by si je
+sami zvolili v /koleje, každý si je pak může změnit).
 """
 
 from __future__ import annotations
@@ -18,8 +19,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from cogs.koleje import CHOICES as DORMS, UNDECIDED
 from lunch.service import TZ
-from storage import ready, settings
+from storage import prefs, ready, settings
 from utils.interactions import STALE, reported
 
 log = logging.getLogger(__name__)
@@ -31,6 +33,11 @@ EVENT_OPTIONS: dict[str, str] = {  # hodnota -> popisek
     "3": "Od 3 lidí",
     "4": "Od 4 lidí",
     "5": "Od 5 lidí",
+}
+DORM_PLACEHOLDERS: dict[str, str] = {  # klíč z /koleje -> popisek výběru lidí
+    "ppv": "Kdo bydlí na PPV…",
+    "purkyne": "Kdo bydlí na Purkyních…",
+    UNDECIDED: "Komu koleje zrušit (nerozhodnuto)…",
 }
 
 
@@ -51,12 +58,21 @@ async def message(db, guild_id: int, notice: str = "") -> tuple[str, discord.ui.
     ]
     if change:
         lines.append(f"-# Naposledy změnil(a) <@{change.updated_by}> {change.updated_at}.")
-    lines.append(
-        "-# Kdo smí /nastaveni používat, se nastavuje v Nastavení serveru → Integrace → bot → /nastaveni."
-    )
+    lines += [
+        "🏠 **Koleje lidí:** vyber lidi a bot jim nastaví koleje, jako by si je zvolili sami v /koleje.",
+        "-# `/menzy`, `/mhd` a `/kola` jim pak rovnou ukážou jejich koleje. Změnit si je můžou sami v /koleje.",
+        "-# Kdo smí /nastaveni používat, se nastavuje v Nastavení serveru → Integrace → bot → /nastaveni.",
+    ]
     view = discord.ui.View(timeout=None)
     view.add_item(EventSelect(value))
+    for dorm in DORM_PLACEHOLDERS:
+        view.add_item(DormAssignSelect(dorm))
     return "\n".join(lines), view
+
+
+def _dorm_label(dorm: str | None) -> str:
+    emoji, label = DORMS[dorm or UNDECIDED]
+    return f"{emoji} {label}"
 
 
 class EventSelect(discord.ui.DynamicItem[discord.ui.Select], template=r"nastaveni:udalost"):
@@ -89,12 +105,56 @@ class EventSelect(discord.ui.DynamicItem[discord.ui.Select], template=r"nastaven
         await interaction.response.edit_message(content=content, view=view)
 
 
+class DormAssignSelect(
+    discord.ui.DynamicItem[discord.ui.UserSelect], template=r"nastaveni:koleje:(?P<dorm>[a-z]+)"
+):
+    """Výběr lidí, kterým admin nastaví koleje. Koleje jsou v custom_id, takže výběr = rovnou uloženo."""
+
+    def __init__(self, dorm: str) -> None:
+        emoji = DORMS[dorm][0] if dorm in DORMS else ""
+        super().__init__(discord.ui.UserSelect(
+            custom_id=f"nastaveni:koleje:{dorm}",
+            placeholder=f"{emoji} {DORM_PLACEHOLDERS.get(dorm, '')}".strip(),
+            min_values=1, max_values=25,
+        ))
+        self.dorm = dorm
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: re.Match[str], /) -> DormAssignSelect:
+        return cls(match["dorm"])
+
+    @reported
+    async def callback(self, interaction: discord.Interaction) -> None:
+        if interaction.guild_id is None:
+            await interaction.response.send_message(ONLY_GUILD, ephemeral=True)
+            return
+        if self.dorm not in DORMS:
+            await interaction.response.send_message(STALE, ephemeral=True)
+            return
+        db = interaction.client.db
+        value = None if self.dorm == UNDECIDED else self.dorm
+        people = []
+        for user in self.item.values:
+            if getattr(user, "bot", False):  # botům koleje nic neříkají
+                continue
+            before = await prefs.dorm(db, user.id)
+            await prefs.put(db, user.id, prefs.DORM, value)
+            changed = f" (dřív {_dorm_label(before)})" if before != value else ""
+            people.append(f"<@{user.id}>{changed}")
+        if people:
+            notice = f"✅ Koleje {_dorm_label(value)}: " + ", ".join(people)
+        else:
+            notice = "Nikoho jsem nezměnil (boti koleje nemají)."
+        content, view = await message(db, interaction.guild_id, notice)
+        await interaction.response.edit_message(content=content, view=view)
+
+
 class Nastaveni(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
 
     async def cog_load(self) -> None:
-        self.bot.add_dynamic_items(EventSelect)
+        self.bot.add_dynamic_items(EventSelect, DormAssignSelect)
         db = getattr(self.bot, "db", None)
         if ready(db):
             try:
@@ -103,7 +163,7 @@ class Nastaveni(commands.Cog):
                 log.exception("Načtení nastavení serverů selhalo")
 
     async def cog_unload(self) -> None:
-        self.bot.remove_dynamic_items(EventSelect)
+        self.bot.remove_dynamic_items(EventSelect, DormAssignSelect)
 
     # extras guild_only: ObedBot.sync_commands ho nedá do DM (bez @guild_only, ať serverová kopie nemá kontext)
     @app_commands.command(name="nastaveni", description="⚙️ Nastavení bota na serveru (jen pro adminy)",

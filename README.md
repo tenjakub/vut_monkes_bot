@@ -19,7 +19,7 @@ v embedech s tlačítky na přepínání.
 |---|---|
 | `/ppv` | Economy obědy: Menza Kolejní, Pizzerie Mozzarella, Menza Starý pivovar |
 | `/purkyne` | Economy obědy: Menza Purkyňova + Starý pivovar |
-| `/menzy` | Economy ze všech menz, kde ho vaří |
+| `/menzy` | Economy v menzách u tvých kolejí (podle `/koleje`), bez nastavených kolejí ze všech menz |
 | `/restaurace` | Polední menu: U 3 opic, Padagali, La Strada, U Karla, Portoriko, Sesamo |
 | `/mhd` | Odjezdy u kolejí PPV (Technologický park, Kolejní) + výluky |
 | `/mhd-purkyne` | Odjezdy u Purkyňových kolejí (Červinkova, Skácelova) + výluky |
@@ -39,8 +39,8 @@ v embedech s tlačítky na přepínání.
 | `/otevreno` | Co má teď otevřeno: menzy, pizzerie, kavárny a bufety VUT a okolní obchody (i se svátky) |
 | `/statistiky` | Které commandy se používají nejvíc (za 7 dní, 30 dní, od začátku) |
 | `/hlidat` | Hlídání akcí: když bude v akci, co chceš (případně do zadané ceny), bot ti napíše do soukromé zprávy |
-| `/koleje` | Nastavení, na kterých kolejích bydlíš: `/mhd` a `/kola` pak rovnou ukážou ty tvoje |
-| `/nastaveni` | Jen pro adminy: nastavení bota na serveru (od kolika lidí zakládat událost z `/na-pivo`, nebo vůbec) |
+| `/koleje` | Nastavení, na kterých kolejích bydlíš: `/menzy`, `/mhd` a `/kola` pak rovnou ukážou ty tvoje |
+| `/nastaveni` | Jen pro adminy: nastavení bota na serveru (od kolika lidí zakládat událost z `/na-pivo`, nebo vůbec) a koleje vybraných lidí |
 | `/novinky` | Co je nového (z [CHANGELOG.md](CHANGELOG.md)) |
 
 Menzové commandy mají parametr `vse: True`: místo Economy ukážou polévky a všechna hlavní jídla.
@@ -167,7 +167,7 @@ Co se ukládá:
 - **ceny akcí** (`deal_price`): každá akce z Kupi.cz jednou (cena, sleva, platnost) pro 🔥/🎣 u slev a statistiky.
 - **hlídání akcí** (`watch`, `watch_hit`): co kdo hlídá (s ID člověka, komu psát) a o kterých akcích už ví. Zruší se v `/hlidat`.
 - **piva v hospodách** (`pub_beers`): po každé změně celý seznam piv podniku i s ID toho, kdo ji udělal (aby šly vrátit nesmysly).
-- **nastavení lidí** (`user_setting`): výchozí koleje z `/koleje` (nerozhodnuto = žádný záznam).
+- **nastavení lidí** (`user_setting`): výchozí koleje z `/koleje` nebo od admina z `/nastaveni` (nerozhodnuto = žádný záznam).
 - **nastavení serverů** (`guild_setting`): co admin nastavil v `/nastaveni` a kdo to naposledy změnil.
 
 - **Zálohy:** bot jednou denně uloží kopii do `data/backups/bot-RRRR-MM-DD.db` a nechává posledních 7.
