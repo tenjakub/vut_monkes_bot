@@ -29,7 +29,7 @@ from utils.text import clean
 
 log = logging.getLogger(__name__)
 
-DELAY = 0.7  # s mezi snímky animace (testy ho nastaví na 0)
+DELAY = 0.5  # s mezi snímky animace (testy ho nastaví na 0)
 QUESTION_LIMIT = 100
 COLOR = 0x9B59B6  # fialová jako u kasina
 GOLD, GREEN, GREY = 0xF1C40F, 0x2ECC71, 0x95A5A6
@@ -76,7 +76,6 @@ def automat_frames(user_id: int, rng=random) -> list[discord.Embed]:
         description=f"<@{user_id}> zatočil(a)\n{_reels(result.reels)}\n**{slots.verdict(result, rng)}**",
         color=color,
     )
-    final.set_footer(text="Hraje se jen pro radost, o nic nejde.")
     return frames + [final]
 
 

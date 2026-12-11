@@ -88,7 +88,7 @@ def test_automat_animates_and_ends_with_button():
     assert kind == "send" and "view" not in sent  # během animace žádná tlačítka
     assert "<@5> zatáčí" in sent["embed"].description
     final = interaction.edited[-1]
-    assert "<@5> zatočil(a)" in final["embed"].description and "Hraje se jen pro radost" in final["embed"].footer.text
+    assert "<@5> zatočil(a)" in final["embed"].description and final["embed"].footer.text is None
     assert [c.item.custom_id for c in final["view"].children] == ["gamba:automat"]
     assert all(e["view"] is None for e in interaction.edited[:-1])
 
