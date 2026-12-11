@@ -422,9 +422,11 @@ hazard. Nic se neukládá do databáze. Lidi se v textu ukazují jen jako `<@id>
   (cizí výsledek se nepřepisuje). U koule tlačítko napřed otevře okno s otázkou. Otázky a texty od lidí jdou přes
   `utils.text.clean` (u otázek s `extra="?!"`). Štěstíčko (`games/fortune`) = seed ze SHA-256 (člověk, den), takže
   je celý den stejné.
-- /kam: `kam:<rozsah>:<r|s>` losuje znovu ve **stejné** zprávě (společné rozhodování, jako /co-jist). Rozsahy =
-  všechny hospody z `pubs/venues.PUBS`, oblasti aspoň se dvěma podniky a `obed` (místa z `/obed` `SPOTS`, jen kde
-  dnes vaří; tlačítko napřed `defer()`, jídelníčky můžou být po restartu ještě nestažené).
+- /kam (parametr `co`: hospoda / oběd): `kam:<rozsah>:<r|s>` losuje znovu ve **stejné** zprávě (společné
+  rozhodování, jako /co-jist). Rozsahy = všechny hospody z `pubs/venues.PUBS`, oblasti aspoň se dvěma podniky
+  a `obed` (místa z `/obed` `SPOTS`, jen kde dnes vaří; napřed `defer()`, jídelníčky můžou být po restartu ještě
+  nestažené). Vylosovaný oběd = stejná karta jako v /menzy (`menza_fields`, všechna jídla) nebo /restaurace
+  (`restaurant_fields`), i s hodnocením.
 - /kostky, /sazka: stav v embedu jako /obed (`MessageState`). Kostky = řádky `<@id> · 🎲 a · 🎲 b`, každý hází jednou,
   „o co“ v nadpisu. Sázka = autor v popisu (`<@id> tvrdí:`), tvrzení jako `### …`, strany ve fieldech „✅ Věří“ /
   „❌ Nevěří“ (autor je u Věří vždycky), výsledek v nadpisu. Vyhodnotit (`sazka:v|x`) a vrátit (`sazka:u`) smí jen autor.

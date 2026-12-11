@@ -42,7 +42,7 @@ v embedech s tlačítky na přepínání.
 | `/mince` | 🪙 Panna, nebo orel? |
 | `/koule` | 🔮 Věštecká koule odpoví na (nepovinnou) otázku |
 | `/stesti` | 🍀 Štěstíčko na dnešek, pro každého jiné a celý den stejné |
-| `/kam` | 🎡 Kolo štěstí vybere hospodu (všude, u FITu, v centru), nebo kam na oběd |
+| `/kam` | 🎡 Kolo štěstí vybere hospodu (všude, u FITu, v centru), s `co: Oběd` kam na oběd (i s menu) |
 | `/sazka` | 🤝 Sázka pro legraci: ostatní věří / nevěří, vyhodnotí ten, kdo ji vypsal |
 | `/statistiky` | Které commandy se používají nejvíc (za 7 dní, 30 dní, od začátku) |
 | `/hlidat` | Hlídání akcí: když bude v akci, co chceš (případně do zadané ceny), bot ti napíše do soukromé zprávy |

@@ -19,7 +19,7 @@ Hry do konverzace jen pro legraci. O nic se nehraje, bot nic nepočítá ani neu
 - 🪙 `/mince`: panna, nebo orel? (A občas i něco, co se fakt nestává.)
 - 🔮 `/koule`: věštecká koule ti odpoví na otázku.
 - 🍀 `/stesti`: tvoje štěstíčko na dnešek. Pro každého je jiné a celý den stejné, takže točit znovu nemá cenu.
-- 🎡 `/kam`: kolo štěstí vybere hospodu (všude, u FITu nebo v centru), nebo kam na oběd z míst, kde dnes vaří.
+- 🎡 `/kam`: kolo štěstí vybere hospodu (všude, u FITu nebo v centru). S `co: Oběd` vybere, kam na oběd, z míst, kde dnes vaří, a rovnou ukáže jejich menu.
 - 🤝 `/sazka`: napiš, co tvrdíš, ostatní kliknou, jestli věří, a až se to ukáže, vyhodnotíš to.
 
 Pod každou hrou je tlačítko, kterým si zahraje i někdo další.

@@ -18,10 +18,13 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from cogs import hodnoceni
+from cogs.menza import MODE_ALL, menza_fields
 from cogs.obed import SPOTS as LUNCH_SPOTS
+from cogs.restaurace import restaurant_fields
 from games import chance, fortune, oracle, slots
-from lunch import service
-from lunch.models import Menu
+from lunch import kam, service
+from lunch.models import NO_MENU, Menu
 from pubs import venues
 from utils import render
 from utils.interactions import STALE, reported
@@ -232,23 +235,23 @@ def _pub_spot(pub: venues.Pub) -> Spot:
     return Spot(pub.name, embed, ("Mapa", pub.map))
 
 
-def _lunch_spot(menu: Menu) -> Spot:
-    place = menu.place
-    dishes = [f"• {d.name}" + (f" · {d.price}" if d.price else "") for d in menu.mains[:4]]
-    if len(menu.mains) > 4:
-        dishes.append(f"-# … a další ({len(menu.mains) - 4})")
-    embed = discord.Embed(title=f"{place.emoji} {place.name}", url=place.url, color=place.color,
-                          description="Dnes tu vaří:\n" + render.fit_lines(dishes, 1500))
-    if menu.hours:
-        embed.set_footer(text=f"🕐 {menu.hours_label} {menu.hours}")
-    return Spot(place.name, embed)
+def _lunch_spot(menu: Menu, notes: dict[str, str]) -> Spot:
+    """Stejná karta jako v /menzy (všechna jídla) a /restaurace, i s hodnocením pod jídly."""
+    if menu.place.key in kam.MENZY:
+        fields = menza_fields(menu, MODE_ALL, notes)
+    else:
+        fields = restaurant_fields(menu, notes)
+    embed = render.menu_embed(menu, fields, render.per_embed_limit(1), NO_MENU)
+    return Spot(menu.place.name, embed)
 
 
 async def kam_spots(bot, scope: str) -> list[Spot]:
     if scope == LUNCH:
         menus = await service.menza_menus(bot.fetcher, "vse") + await service.restaurant_menus(bot.fetcher)
         # jen místa, kam se chodí (jako v /obed), a jen kde dnes opravdu vaří
-        return [_lunch_spot(m) for m in menus if m.place.key in LUNCH_SPOTS and not m.error and m.mains]
+        menus = [m for m in menus if m.place.key in LUNCH_SPOTS and not m.error and m.mains]
+        notes = await hodnoceni.rating_notes(bot, menus)
+        return [_lunch_spot(m, notes.get(m.place.key, {})) for m in menus]
     pubs = venues.PUBS.values() if scope == ALL_PUBS else venues.pubs_in(scope)
     return [_pub_spot(p) for p in pubs]
 
@@ -303,8 +306,8 @@ def kam_view(scope: str, pick: Spot | None) -> discord.ui.View:
 
 
 async def spin_kam(interaction: discord.Interaction, scope: str, *, edit: bool = False) -> None:
-    if scope == LUNCH and edit:  # jídelníčky jsou v cache, ale po restartu se můžou ještě stahovat
-        await interaction.response.defer()
+    if scope == LUNCH:  # jídelníčky jsou v cache, ale po restartu se můžou ještě stahovat
+        await (interaction.response.defer() if edit else interaction.response.defer(thinking=True))
     spots = await kam_spots(interaction.client, scope)
     frames, pick = kam_frames(spots, scope, interaction.user.id)
     await play(interaction, frames, kam_view(scope, pick), edit=edit)
@@ -341,8 +344,13 @@ class Gamba(commands.Cog):
         await play(interaction, stesti_frames(interaction.user.id), again_view("stesti"))
 
     @app_commands.command(name="kam", description="🎡 Nemůžete se rozhodnout? Kolo štěstí vybere hospodu nebo kam na oběd")
-    async def kam(self, interaction: discord.Interaction) -> None:
-        await spin_kam(interaction, ALL_PUBS)
+    @app_commands.describe(co="Hospoda, nebo kam na oběd (výchozí: hospoda)")
+    @app_commands.choices(co=[
+        app_commands.Choice(name="🍺 Hospoda", value=ALL_PUBS),
+        app_commands.Choice(name="🍽️ Oběd", value=LUNCH),
+    ])
+    async def kam(self, interaction: discord.Interaction, co: str = ALL_PUBS) -> None:
+        await spin_kam(interaction, co if co in (ALL_PUBS, LUNCH) else ALL_PUBS)
 
 
 async def setup(bot: commands.Bot) -> None:

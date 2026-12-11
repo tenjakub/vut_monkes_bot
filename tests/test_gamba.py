@@ -12,6 +12,7 @@ from games import chance, fortune, oracle, slots
 from lunch import service
 from lunch.models import Dish, Menu, Place
 from tests.fakes import Interaction
+from utils import render
 from utils.interactions import STALE, MessageState
 from utils.text import clean
 
@@ -173,11 +174,18 @@ def test_kam_lunch_only_places_that_cook_today(monkeypatch):
 
     monkeypatch.setattr(service, "menza_menus", menza_menus)
     monkeypatch.setattr(service, "restaurant_menus", restaurant_menus)
-    interaction = Interaction(SimpleNamespace(fetcher=None), user_id=1)
+    interaction = Interaction(SimpleNamespace(fetcher=None, db=None), user_id=1)
     run(gamba.KamButton("obed", "s").callback(interaction))
     assert interaction.response.calls[0][0] == "defer"
     final = interaction.edited[-1]["embed"]
-    assert final.title == "🍽️ Kolejni" and "Smažák · 89 Kč" in final.description  # FCH není v /obed
+    assert final.title == "🍽️ Kolejni"  # FCH není v /obed, Purkyňova nevaří, Padagali nejde
+    card = render.dish_field(Dish("Smažák", "89 Kč"))
+    assert (final.fields[0].name, final.fields[0].value) == (card.name, card.value)  # kartička jako v /menzy
+
+    command = Interaction(SimpleNamespace(fetcher=None, db=None), user_id=1)
+    run(gamba.Gamba.kam.callback(gamba.Gamba(SimpleNamespace()), command, "obed"))
+    assert command.response.calls[0] == ("defer", {"thinking": True})
+    assert command.edited[-1]["embed"].title == "🍽️ Kolejni"
 
 
 def test_kam_stale_scope():
