@@ -269,3 +269,21 @@ def test_sazka_needs_claim():
     interaction = Interaction(SimpleNamespace(), user_id=1)
     run(sazka.Sazka.sazka.callback(sazka.Sazka(SimpleNamespace()), interaction, "***"))
     assert interaction.last()["ephemeral"] and "Napiš" in interaction.last()["content"]
+
+
+def test_magic_number():
+    rng = random.Random(5)
+    numbers = {chance.magic_number(rng) for _ in range(3000)}
+    assert numbers == set(range(-1, chance.MAGIC_MAX + 1))  # 0–30 a vzácně -1
+
+    class Minus(random.Random):
+        def random(self):
+            return 0.0
+
+    final = gamba.cislo_frames(6, Minus(1))[-1]
+    assert "# -1" in final.description and "Mínus jedna" in final.description and "<@6>" in final.description
+    assert "bod" not in " ".join(chance.MAGIC_NOTES.values()).lower()  # žádné body, jen magické číslo
+
+    clicked = Interaction(SimpleNamespace(), user_id=7)
+    run(gamba.AgainButton("cislo").callback(clicked))
+    assert "Magické číslo pro <@7>" in clicked.edited[-1]["embed"].description

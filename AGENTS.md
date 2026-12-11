@@ -8,7 +8,7 @@ Tenhle soubor je pro AI, která na projektu pracuje. Lidský návod je v [README
 - Commandy: `/menzy` (menzy u mých kolejí, s ⭐ hodnocením jídel), `/ppv`, `/purkyne` (zůstávají ze zvyku), `/restaurace` (polední menu), `/mhd`, `/mhd-purkyne` (odjezdy MHD Brno),
   `/letaky`, `/maso`, `/napoje`, `/pivo` (letáky a slevy supermarketů), `/domu` (spoje z centra na koleje), `/kola` (nextbike),
   `/obed` (kdo jde na oběd), `/na-pivo`, `/na-pivo-termin` (domluva na pivo), `/co-toci`, `/cena-piva` (točená piva a ceny v hospodách), `/co-jist` (náhodné jídlo), `/pocasi`,
-  `/otevreno` (co má teď otevřeno), `/automat`, `/kostky`, `/mince`, `/koule`, `/stesti`, `/kam`, `/sazka` (gamba pro legraci), `/statistiky` (nejpoužívanější commandy), `/hlidat` (hlídání akcí), `/koleje` (moje koleje), `/nastaveni` (jen admini, i koleje lidí), `/novinky` (changelog).
+  `/otevreno` (co má teď otevřeno), `/automat`, `/kostky`, `/mince`, `/cislo`, `/koule`, `/stesti`, `/kam`, `/sazka` (gamba pro legraci), `/statistiky` (nejpoužívanější commandy), `/hlidat` (hlídání akcí), `/koleje` (moje koleje), `/nastaveni` (jen admini, i koleje lidí), `/novinky` (changelog).
 - Repo je veřejné, kód je pod licencí MIT ([LICENSE](LICENSE)). Data ze zdrojů patří jim (viz README → Licence).
 - **Celý kód píše AI.** Majitel repa zadává požadavky, testuje na Discordu a rozhoduje. Kód nepíše, ale čte ho.
 - **Jazyk:** komunikace s uživatelem, texty v botovi, komentáře, docstringy i commit zprávy jsou **česky**.
@@ -109,7 +109,7 @@ weather/          počasí z Open-Meteo, BEZ závislosti na discord.py
 pubs/             hospody a hledání termínu pro /na-pivo, BEZ závislosti na discord.py
 transit/          MHD (GTFS), BEZ závislosti na discord.py
 bikes/            sdílená kola nextbike (GBFS), BEZ závislosti na discord.py
-games/            gamba: automat, kostky, mince, koule, štěstíčko (náhoda přes parametr `rng`), BEZ discord.py
+games/            gamba: automat, kostky, mince, magické číslo, koule, štěstíčko (náhoda přes parametr `rng`), BEZ discord.py
 storage/          SQLite databáze (data/bot.db): spojení, migrace, zálohy, dotazy po tématech, BEZ discord.py
 utils/render.py   Field (kartička), mřížka, limity embedů, header s časem, fit_lines (text do limitu znaků)
 utils/text.py     clean (text od lidí), price_value (cena ze zdroje), parse_price (cena od lidí), plural (1 kolo, 2 kola, 5 kol)
@@ -152,7 +152,7 @@ Pravidla:
 
 ## Oprávnění a intenty – kontrola při každé změně
 
-Aktuální stav (ověřeno pro verzi s `/ppv`, `/purkyne`, `/menzy`, `/restaurace`, `/mhd`, `/mhd-purkyne`, `/kola`, `/letaky`, `/maso`, `/napoje`, `/pivo`, `/domu`, `/obed`, `/na-pivo`, `/na-pivo-termin`, `/co-toci`, `/co-jist`, `/pocasi`, `/otevreno`, `/statistiky`, `/hlidat`, `/co-toci`, `/cena-piva`, `/koleje`, `/nastaveni`, `/automat`, `/kostky`, `/mince`, `/koule`, `/stesti`, `/kam`, `/sazka`, `/novinky`):
+Aktuální stav (ověřeno pro verzi s `/ppv`, `/purkyne`, `/menzy`, `/restaurace`, `/mhd`, `/mhd-purkyne`, `/kola`, `/letaky`, `/maso`, `/napoje`, `/pivo`, `/domu`, `/obed`, `/na-pivo`, `/na-pivo-termin`, `/co-toci`, `/co-jist`, `/pocasi`, `/otevreno`, `/statistiky`, `/hlidat`, `/co-toci`, `/cena-piva`, `/koleje`, `/nastaveni`, `/automat`, `/kostky`, `/mince`, `/cislo`, `/koule`, `/stesti`, `/kam`, `/sazka`, `/novinky`):
 
 - **Intenty:** `discord.Intents.default()`, žádné privilegované (Message Content, Server Members, Presence vypnuté).
 - **Oprávnění bota:** View Channels, Send Messages, Embed Links, Create Events → číselně `17592186063872`
@@ -418,7 +418,7 @@ Datum založení je v `embed.timestamp` (z něj se dopočítá rok a 14 dní hla
 hazard. Nic se neukládá do databáze. Lidi se v textu ukazují jen jako `<@id>` v embedu (tam nepingnou).
 - `gamba.play` = animace: pošle první snímek bez tlačítek, pak po `DELAY` přepisuje (`edit_original_response`),
   tlačítka až u posledního. Testy nastavují `DELAY = 0`.
-- /automat, /mince, /koule, /stesti: nová zpráva, pod ní `gamba:<hra>` („… taky“) = nová zpráva za toho, kdo klikl
+- /automat, /mince, /cislo, /koule, /stesti: nová zpráva, pod ní `gamba:<hra>` („… taky“) = nová zpráva za toho, kdo klikl
   (cizí výsledek se nepřepisuje). U koule tlačítko napřed otevře okno s otázkou. Otázky a texty od lidí jdou přes
   `utils.text.clean` (u otázek s `extra="?!"`). Štěstíčko (`games/fortune`) = seed ze SHA-256 (člověk, den), takže
   je celý den stejné.

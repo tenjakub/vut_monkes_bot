@@ -17,6 +17,7 @@ Hry do konverzace jen pro legraci. O nic se nehraje, bot nic nepočítá ani neu
 - 🎰 `/automat`: zatoč si na automatu s našimi symboly. Tři 🐒 jsou jackpot a Opičák dne!
 - 🎲 `/kostky`: hodíš a ostatní přihazují tlačítkem, každý jednou, kdo hodí nejvíc, vyhrává. Můžeš napsat, o co se hraje.
 - 🪙 `/mince`: panna, nebo orel? (A občas i něco, co se fakt nestává.)
+- 🔢 `/cislo`: tvoje magické číslo od 0 do 30. Jen málokdy padne i něco, co by padnout nemělo.
 - 🔮 `/koule`: věštecká koule ti odpoví na otázku.
 - 🍀 `/stesti`: tvoje štěstíčko na dnešek. Pro každého je jiné a celý den stejné, takže točit znovu nemá cenu.
 - 🎡 `/kam`: kolo štěstí vybere hospodu (všude, u FITu nebo v centru). S `co: Oběd` vybere, kam na oběd, z míst, kde dnes vaří, a rovnou ukáže jejich menu.

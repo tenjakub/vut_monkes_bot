@@ -40,6 +40,7 @@ v embedech s tlačítky na přepínání.
 | `/automat` | 🎰 Jednoruký bandita s našimi symboly (🍺 🍕 🧀 🥟 🚋 🐒), jen pro legraci |
 | `/kostky` | 🎲 Kolo hodů: ostatní přihazují tlačítkem, kdo hodí nejvíc, vyhrává (volitelně „o co“ pro legraci) |
 | `/mince` | 🪙 Panna, nebo orel? |
+| `/cislo` | 🔢 Magické číslo od 0 do 30 (občas −1) |
 | `/koule` | 🔮 Věštecká koule odpoví na (nepovinnou) otázku |
 | `/stesti` | 🍀 Štěstíčko na dnešek, pro každého jiné a celý den stejné |
 | `/kam` | 🎡 Kolo štěstí vybere hospodu (všude, u FITu, v centru), s `co: Oběd` kam na oběd (i s menu) |
@@ -53,7 +54,7 @@ v embedech s tlačítky na přepínání.
 Menzové commandy mají parametr `vse: True`: místo Economy ukážou polévky a všechna hlavní jídla.
 Pod menzami a restauracemi je ⭐ **Ohodnotit** (👍 dobré / 😐 neurazí / 👎 špatné), souhrn je pak vidět pod jídlem.
 Hodnotí se jídlo bez přílohy (s hranolky i s americkými bramborami je to stejné jídlo), v menzách ze všech menz dohromady.
-Gamba (`/automat`, `/kostky`, `/mince`, `/koule`, `/stesti`, `/kam`, `/sazka`) je jen vtip do konverzace: o nic se nehraje,
+Gamba (`/automat`, `/kostky`, `/mince`, `/cislo`, `/koule`, `/stesti`, `/kam`, `/sazka`) je jen vtip do konverzace: o nic se nehraje,
 bot nic nepočítá ani neukládá.
 Tlačítka pod zprávou mají stav uložený přímo v ID, takže fungují i po restartu bota.
 Commandy fungují i v soukromém chatu s botem. Kromě `/nastaveni`, to je jen na serveru a jen pro lidi s oprávněním
@@ -134,10 +135,10 @@ hned. Kdo smí které commandy používat, se nastavuje v **Nastavení serveru �
 
   🍽️ /menzy · /restaurace · /co-jist · /obed
   🍺 /na-pivo · /na-pivo-termin · /co-toci
-  🚏 /mhd · /mhd-purkyne · /domu · 🚲 /kola · 🏠 /koleje
+  🚏 /mhd · /domu · 🚲 /kola · 🏠 /koleje
   🛒 /letaky · /maso · /pivo · /napoje · 🔔 /hlidat
   ☀️ /pocasi · 🕐 /otevreno · 📊 /statistiky · 📰 /novinky
-  🎰 /automat · /kostky · /mince · /koule · /kam · /stesti · /sazka
+  🎰 /automat · /kostky · /mince · /cislo · /koule · /kam · /stesti · /sazka
   ```
 
 ## Nasazení (Docker, homelab)

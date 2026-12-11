@@ -1,4 +1,4 @@
-"""Gamba pro zábavu v konverzaci: /automat, /mince, /koule, /stesti a /kam. O nic se nehraje.
+"""Gamba pro zábavu v konverzaci: /automat, /mince, /cislo, /koule, /stesti a /kam. O nic se nehraje.
 
 Každá hra pošle do kanálu novou zprávu s krátkou animací (zpráva se 2–3× přepíše) a pod ní tlačítko
 „… taky“, které pošle novou zprávu toho, kdo klikl (výsledek nikomu nepřepíše). Jen /kam losuje znovu
@@ -101,6 +101,23 @@ def mince_frames(user_id: int, rng=random) -> list[discord.Embed]:
     return [flying, final]
 
 
+# --- 🔢 magické číslo -------------------------------------------------------------------------------
+
+
+def cislo_frames(user_id: int, rng=random) -> list[discord.Embed]:
+    number = chance.magic_number(rng)
+    frames = [
+        discord.Embed(title="🔢 Magické číslo", description=f"<@{user_id}> losuje…\n# {rng.randint(0, chance.MAGIC_MAX)}",
+                      color=COLOR)
+        for _ in range(2)
+    ]
+    color = 0xE74C3C if number < 0 else GOLD if number == chance.MAGIC_MAX else COLOR
+    lines = [f"Magické číslo pro <@{user_id}>", f"# {number}"]
+    if number in chance.MAGIC_NOTES:
+        lines.append(f"**{chance.MAGIC_NOTES[number]}**")
+    return frames + [discord.Embed(title="🔢 Magické číslo", description="\n".join(lines), color=color)]
+
+
 # --- 🔮 koule ----------------------------------------------------------------------------------------
 
 
@@ -156,6 +173,7 @@ def stesti_frames(user_id: int) -> list[discord.Embed]:
 GAMES: dict[str, tuple[str, str]] = {  # hra -> (emoji, popisek tlačítka)
     "automat": ("🎰", "Zatočit si taky"),
     "mince": ("🪙", "Hodit si taky"),
+    "cislo": ("🔢", "Moje číslo"),
     "koule": ("🔮", "Zeptat se taky"),
     "stesti": ("🍀", "Moje štěstíčko"),
 }
@@ -166,6 +184,8 @@ def frames_for(game: str, user_id: int) -> list[discord.Embed]:
         return automat_frames(user_id)
     if game == "mince":
         return mince_frames(user_id)
+    if game == "cislo":
+        return cislo_frames(user_id)
     if game == "koule":
         return koule_frames(user_id)
     return stesti_frames(user_id)
@@ -333,6 +353,10 @@ class Gamba(commands.Cog):
     @app_commands.command(name="mince", description="🪙 Hoď si mincí: panna, nebo orel?")
     async def mince(self, interaction: discord.Interaction) -> None:
         await play(interaction, mince_frames(interaction.user.id), again_view("mince"))
+
+    @app_commands.command(name="cislo", description="🔢 Tvoje magické číslo od 0 do 30")
+    async def cislo(self, interaction: discord.Interaction) -> None:
+        await play(interaction, cislo_frames(interaction.user.id), again_view("cislo"))
 
     @app_commands.command(name="koule", description="🔮 Zeptej se věštecké koule")
     @app_commands.describe(otazka="Na co se chceš zeptat (nepovinné)")
