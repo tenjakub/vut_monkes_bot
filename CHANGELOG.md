@@ -11,6 +11,19 @@ Formát (bot ho čte, viz utils/changelog.py):
 Nejnovější verze je vždy nahoře.
 -->
 
+## 1.24 · 2026-12-11 · Gamba 🎰
+
+Hry do konverzace jen pro legraci. O nic se nehraje, bot nic nepočítá ani neukládá.
+- 🎰 `/automat`: zatoč si na automatu s našimi symboly. Tři 🐒 jsou jackpot a Opičák dne!
+- 🎲 `/kostky`: hodíš a ostatní přihazují tlačítkem, každý jednou, kdo hodí nejvíc, vyhrává. Můžeš napsat, o co se hraje.
+- 🪙 `/mince`: panna, nebo orel? (A občas i něco, co se fakt nestává.)
+- 🔮 `/koule`: věštecká koule ti odpoví na otázku.
+- 🍀 `/stesti`: tvoje štěstíčko na dnešek. Pro každého je jiné a celý den stejné, takže točit znovu nemá cenu.
+- 🎡 `/kam`: kolo štěstí vybere hospodu (všude, u FITu nebo v centru), nebo kam na oběd z míst, kde dnes vaří.
+- 🤝 `/sazka`: napiš, co tvrdíš, ostatní kliknou, jestli věří, a až se to ukáže, vyhodnotíš to.
+
+Pod každou hrou je tlačítko, kterým si zahraje i někdo další.
+
 ## 1.23 · 2026-12-08 · Menzy u tvých kolejí 🏠
 
 - 🍽️ `/menzy` ti rovnou ukáže menzy u kolejí, které máš v `/koleje` (PPV: Kolejní, Mozzarella a Starý pivovar, Purkyně: Purkyňova a Starý pivovar). Kdo koleje nastavené nemá, vidí jako dřív všechny menzy. Přepínat jde dál tlačítky a `/ppv` i `/purkyne` fungují jako dřív.

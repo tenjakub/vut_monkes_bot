@@ -14,18 +14,22 @@ import unicodedata
 
 ALLOWED_PUNCTUATION = set(" °.,'’&+/%-()")
 _SPACES_RE = re.compile(r"\s+")
+_SPACE_BEFORE_RE = re.compile(r" ([.,?!])")  # „**IZP**?“ -> „IZP?“, ne „IZP ?“
 _PRICE_RE = re.compile(r"\d+(?:[.,]\d+)?")
 _PRICE_INPUT_RE = re.compile(r"^\s*(\d+(?:[.,]\d{1,2})?)\s*(?:kč|,-)?\s*$", re.IGNORECASE)
 
 
-def clean(text: str, limit: int = 40) -> str:
-    """'**Plzeň** 12° @everyone' -> 'Plzeň 12° everyone'. Vrací "", když nic nezbylo."""
+def clean(text: str, limit: int = 40, extra: str = "") -> str:
+    """'**Plzeň** 12° @everyone' -> 'Plzeň 12° everyone'. Vrací "", když nic nezbylo.
+    `extra` = další povolené znaky (třeba "?!" u otázek), jen takové, které Discord ničím nenahradí."""
     text = unicodedata.normalize("NFC", text)
+    allowed = ALLOWED_PUNCTUATION | set(extra)
     kept = "".join(
-        c if c in ALLOWED_PUNCTUATION or unicodedata.category(c)[0] in "LN" else " "
+        c if c in allowed or unicodedata.category(c)[0] in "LN" else " "
         for c in text
     )
-    return _SPACES_RE.sub(" ", kept).strip()[:limit].strip()
+    kept = _SPACES_RE.sub(" ", kept)
+    return _SPACE_BEFORE_RE.sub(r"\1", kept).strip()[:limit].strip()
 
 
 def price_value(price: str | None) -> float | None:
